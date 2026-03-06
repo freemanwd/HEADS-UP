@@ -1,0 +1,131 @@
+# ============================================================================
+# ICH Pipeline - Master Configuration
+# ============================================================================
+
+# --- Paths ---
+paths:
+  data_root: "./data"
+  dicom_dir: "${paths.data_root}/dicoms"
+  png_dir: "${paths.data_root}/processed/png"
+  nifti_dir: "${paths.data_root}/processed/nifti"
+  csv_dir: "${paths.data_root}/csv"
+  feature_dir: "${paths.data_root}/features"
+  checkpoint_dir: "./checkpoints"
+  output_dir: "./outputs"
+  nnunet_raw: "${paths.data_root}/nnUNet_raw"
+  nnunet_preprocessed: "${paths.data_root}/nnUNet_preprocessed"
+  nnunet_results: "./nnUNet_results"
+
+# --- Preprocessing ---
+preprocessing:
+  windows:
+    brain:
+      center: 40
+      width: 80
+    subdural:
+      center: 175
+      width: 50
+    bone:
+      center: 500
+      width: 3000
+  image_size: 256
+  num_workers: 8
+
+# --- Model ---
+model:
+  # Available: tf_efficientnetv2_m, convnext_base, seresnextaa101d_32x8d
+  backbones:
+    - tf_efficientnetv2_m
+    - convnext_base
+    - seresnextaa101d_32x8d
+  num_classes: 6
+  class_names:
+    - any
+    - epidural
+    - intraparenchymal
+    - intraventricular
+    - subarachnoid
+    - subdural
+  drop_rate: 0.3
+  pretrained: true
+
+# --- Sequence Model ---
+sequence:
+  feature_dim: 128
+  hidden_dim: 96
+  lstm_layers: 2
+  dropout: 0.5
+  max_seq_len: 64
+  add_position: true
+
+# --- Training ---
+training:
+  num_folds: 5
+  epochs: 80
+  batch_size: 32
+  val_batch_size: 64
+  optimizer:
+    name: adamw
+    lr: 0.0003
+    weight_decay: 0.01
+    betas: [0.9, 0.999]
+  scheduler:
+    name: cosine_warm_restart
+    T_0: 5
+    T_mult: 2
+    eta_min: 0.00001
+  loss:
+    name: bce_with_logits
+    class_weights: [2.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+  amp: true  # Mixed precision
+  gradient_accumulation_steps: 1
+  early_stopping_patience: 15
+  seed: 42
+
+# --- Sequence Training ---
+sequence_training:
+  epochs: 40
+  batch_size: 128
+  lr: 0.0003
+  scheduler_milestones: [20, 30, 40]
+  scheduler_gamma: 0.1
+
+# --- Augmentation ---
+augmentation:
+  train:
+    horizontal_flip_p: 0.5
+    shift_limit: 0.1
+    scale_limit: 0.1
+    rotate_limit: 15
+    coarse_dropout_p: 0.3
+    coarse_dropout_max_holes: 8
+    random_crop_scale: [0.7, 1.0]
+  val:
+    center_crop_ratio: 0.9
+
+# --- Inference ---
+inference:
+  classification_thresholds:
+    any: 0.5
+    epidural: 0.5
+    intraparenchymal: 0.5
+    intraventricular: 0.5
+    subarachnoid: 0.5
+    subdural: 0.5
+  tta: true
+  run_segmentation: true  # Run nnU-Net on positives
+
+# --- nnU-Net ---
+segmentation:
+  dataset_id: 100
+  dataset_name: "Dataset100_ICH"
+  num_labels: 6  # background + 5 ICH subtypes
+  configuration: "3d_fullres"
+  fold: "all"
+  trainer: "nnUNetTrainer"
+
+# --- Hardware ---
+hardware:
+  num_gpus: 1
+  num_workers: 8
+  pin_memory: true
