@@ -6,6 +6,28 @@ A high-precision, two-stage pipeline for intracranial hemorrhage (ICH) detection
 
 Built on SeuTao's [1st-place RSNA 2019 solution](https://github.com/SeuTao/RSNA2019_Intracranial-Hemorrhage-Detection), modernized for PyTorch 2.x, Google Cloud, and clinical deployment.
 
+> ### ▶ Use HEADS-UP now: [sahvai-lab.github.io/SAHVAI-Calculator/#headsup](https://sahvai-lab.github.io/SAHVAI-Calculator/#headsup)
+>
+> The **HEADS-UP Detector** runs entirely in your browser (desktop or phone; nothing is uploaded). Drop in a head CT (DICOM, NIfTI or NRRD) to detect intracranial hemorrhage and classify EDH, IPH, IVH, SAH and SDH slice by slice, then hand the scan on to the SAHVAI volumetric tools. It runs SeuTao's RSNA 2019 2D CNNs (fold 0, converted to ONNX), **hosted with the written permission of Tao Shen (1 November 2026)** ([LICENSE.md](https://github.com/SAHVAI-Lab/SAHVAI-Calculator/blob/main/sahvai-web/LICENSE.md)), with attribution to Wang, Shen et al. 2021 and the original repository. Research and education use only; not for clinical decision-making.
+
+## Original HEADS-UP publication and code
+
+HEADS-UP was first described in:
+
+> Salman S, Gu Q, Dherin B, Reddy S, Vanderboom P, Sharma R, Lancaster L, Tawk R, Freeman WD. **Hemorrhage Evaluation and Detector System for Underserved Populations: HEADS-UP.** *Mayo Clin Proc Digit Health* 2023;1(4):547–556. [doi:10.1016/j.mcpdig.2023.08.009](https://doi.org/10.1016/j.mcpdig.2023.08.009) · PMID [40206311](https://pubmed.ncbi.nlm.nih.gov/40206311/) · [PMC11975646](https://pmc.ncbi.nlm.nih.gov/articles/PMC11975646/)
+
+The paper's *Model Training and Testing* section cites the data-preprocessing source code (DICOM → PNG, brain/subdural/soft-tissue windowing, 3-channel RGB combination) by Qiangqiang "Quincy" Gu:
+
+- **[github.com/quincy-125/MG-HEADSUP](https://github.com/quincy-125/MG-HEADSUP)** (Apache-2.0)
+
+The 2023 classifier itself was trained with Google Cloud Vertex AI AutoML and cannot be exported, so it is not available to run. To use HEADS-UP today, go to the **[HEADS-UP Detector](https://sahvai-lab.github.io/SAHVAI-Calculator/#headsup)** above.
+
+| What you want | Where to go |
+|---|---|
+| Run HEADS-UP on a scan | [HEADS-UP Detector (SAHVAI Calculator)](https://sahvai-lab.github.io/SAHVAI-Calculator/#headsup) |
+| Reproduce the 2023 paper's preprocessing | [quincy-125/MG-HEADSUP](https://github.com/quincy-125/MG-HEADSUP) |
+| Train the next-generation pipeline (this repository) | [Quick Start](#quick-start) below; no trained weights are published here |
+
 ---
 
 ## ICH Subtypes Detected
@@ -99,8 +121,8 @@ ich_pipeline/
 
 ### 1. Setup
 ```bash
-git clone https://github.com/YOUR_USERNAME/HEADS-UP-ICH-Detection-and-Classification.git
-cd HEADS-UP-ICH-Detection-and-Classification/ich_pipeline
+git clone https://github.com/freemanwd/HEADS-UP.git
+cd HEADS-UP
 bash scripts/setup_environment.sh --gpu
 ```
 
@@ -177,7 +199,24 @@ Step 5: (Optional) Train nnU-Net segmentation (~24h, requires masks)
 
 ## Citation
 
-Based on the 1st-place RSNA 2019 solution:
+If you use HEADS-UP, please cite the original paper:
+```bibtex
+@article{salman2023headsup,
+  title={Hemorrhage Evaluation and Detector System for Underserved
+         Populations: HEADS-UP},
+  author={Salman, Saif and Gu, Qiangqiang and Dherin, Benoit and Reddy, Sanjana and
+          Vanderboom, Patrick and Sharma, Rohan and Lancaster, Lin and
+          Tawk, Rabih and Freeman, William David},
+  journal={Mayo Clinic Proceedings: Digital Health},
+  volume={1},
+  number={4},
+  pages={547--556},
+  year={2023},
+  doi={10.1016/j.mcpdig.2023.08.009}
+}
+```
+
+The browser HEADS-UP Detector and this pipeline build on the 1st-place RSNA 2019 solution:
 ```bibtex
 @article{wang2021deep,
   title={A deep learning algorithm for automatic detection and classification
@@ -194,4 +233,7 @@ Based on the 1st-place RSNA 2019 solution:
 
 ## License
 
-Research use only. See original RSNA competition terms for data usage.
+Research use only. See original RSNA competition terms for data usage (RSNA Brain CT Hemorrhage dataset: non-commercial use; cite Flanders et al., *Radiol Artif Intell* 2020, doi:10.1148/ryai.2020190211).
+
+- Preprocessing code from the 2023 paper: [quincy-125/MG-HEADSUP](https://github.com/quincy-125/MG-HEADSUP), Apache-2.0.
+- SeuTao RSNA 2019 weights used by the [HEADS-UP Detector](https://sahvai-lab.github.io/SAHVAI-Calculator/#headsup): hosted with the written permission of Tao Shen (1 November 2026); see [LICENSE.md](https://github.com/SAHVAI-Lab/SAHVAI-Calculator/blob/main/sahvai-web/LICENSE.md) and [THIRD_PARTY_LICENSES.md](https://github.com/SAHVAI-Lab/SAHVAI-Calculator/blob/main/sahvai-web/THIRD_PARTY_LICENSES.md).
